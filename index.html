@@ -71,6 +71,8 @@
     }
     
     </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
 
 </head>
 <body>
@@ -162,5 +164,6 @@
         document.getElementById("pesoB").addEventListener("input", calcular);
         calcular();
     </script>
+    <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
 </body>
 </html>
