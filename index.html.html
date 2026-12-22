@@ -1,0 +1,169 @@
+﻿<!DOCTYPE html>
+
+<html lang="pt-BR" xmlns="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Compara preço por quilo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 420px;
+            margin: 0 auto;
+            padding: 16px;
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        h1 {
+            font-size: 26px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 24px;
+        }
+
+        label {
+            display: block;
+            margin-top: 10px;
+            font-size: 14px;
+            color: #555;
+        }
+
+        input {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-top: 4px;
+            font-size: 18px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+        }
+
+        #resultado {
+            margin-top: 24px;
+            padding: 16px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+            #resultado.barato {
+                background: #e7f6ec;
+                border-color: #2e9e4f;
+                color: #1d6b34;
+                font-weight: bold;
+            }
+    .produto {
+        margin-top: 16px;
+        padding: 4px 16px 16px;
+        border: 3px solid transparent;
+        border-radius: 12px;
+    }
+
+    .produto.vencedor {
+        border-color: #2e9e4f;
+        background: #e7f6ec;
+    }
+    
+    </style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
+
+</head>
+<body>
+    <h1>Qual sai mais barato?</h1>
+    <p>Compare dois produtos pelo preço por quilo.</p>
+    <div id="cartaoA" class="produto">
+    <h2>Produto A</h2>
+    <label for="precoA">Preço (R$)</label>
+    <input id="precoA" type="text" inputmode="numeric" placeholder="0,00" />
+    <label for="pesoA">Peso (gramas)</label>
+    <input id="pesoA" type="number" inputmode="numeric" placeholder="500" />
+    </div>
+
+    <div id="cartaoB" class="produto">
+    <h2>Produto B</h2>
+    <label for="precoB">Preço (R$)</label>
+    <input id="precoB" type="text" inputmode="numeric" placeholder="0,00" />
+    <label for="pesoB">Peso (gramas)</label>
+    <input id="pesoB" type="number" inputmode="numeric" placeholder="1000" />
+    </div>
+
+    <div id="resultado"></div>
+
+    <script>
+        function lerPreco(nome) {
+            const texto = document.getElementById(nome).value;
+            return parseFloat(texto.replace(",", "."));
+        }
+
+        function lerPeso(nome) {
+            return parseFloat(document.getElementById(nome).value);
+        }
+
+        function dinheiro(valor) {
+            return valor.toFixed(2).replace(".", ",");
+        }
+
+        function formatarPreco(evento) {
+            const campo = evento.target;
+            const numeros = campo.value.replace(/\D/g, "");
+
+            if (numeros === "") {
+                campo.value = "";
+                return;
+            }
+
+            campo.value = dinheiro(parseInt(numeros) / 100);
+        }
+
+        function calcular() {
+            const porKgA = lerPreco("precoA") / lerPeso("pesoA") * 1000;
+            const porKgB = lerPreco("precoB") / lerPeso("pesoB") * 1000;
+            const resultado = document.getElementById("resultado");
+
+            if (!isFinite(porKgA) || !isFinite(porKgB)) {
+                resultado.className = "";
+                document.getElementById("cartaoA").classList.remove("vencedor");
+                document.getElementById("cartaoB").classList.remove("vencedor");
+                resultado.textContent = "Preencha o preço e o peso dos dois produtos.";
+                return;
+            }
+
+            let mensagem = "A: R$ " + dinheiro(porKgA) + " por kg | B: R$ " + dinheiro(porKgB) + " por kg. ";
+            const economia = Math.abs(porKgA - porKgB);
+
+            if (porKgA < porKgB) {
+                mensagem = mensagem + "O Produto A sai mais barato. Economia de R$ " + dinheiro(economia) + " por kg.";
+            } else if (porKgB < porKgA) {
+                mensagem = mensagem + "O Produto B sai mais barato. Economia de R$ " + dinheiro(economia) + " por kg.";
+            } else {
+                mensagem = mensagem + "Os dois custam o mesmo por quilo.";
+            }
+            if (porKgA === porKgB) {
+                resultado.className = "";
+            } else {
+                resultado.className = "barato";
+            }
+            document.getElementById("cartaoA").classList.toggle("vencedor", porKgA < porKgB);
+            document.getElementById("cartaoB").classList.toggle("vencedor", porKgB < porKgA);
+            resultado.textContent = mensagem;
+        }
+
+
+        document.getElementById("precoA").addEventListener("input", formatarPreco);
+        document.getElementById("precoB").addEventListener("input", formatarPreco);
+        document.getElementById("precoA").addEventListener("input", calcular);
+        document.getElementById("pesoA").addEventListener("input", calcular);
+        document.getElementById("precoB").addEventListener("input", calcular);
+        document.getElementById("pesoB").addEventListener("input", calcular);
+        calcular();
+    </script>
+    <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
